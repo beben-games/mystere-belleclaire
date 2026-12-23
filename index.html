@@ -30,12 +30,18 @@ button:active{transform:translateY(2px)}button:focus-visible,svg:focus-visible{o
 svg text{font-family:"Alegreya Sans",sans-serif;font-weight:700}
 .drag,.drag *,#curt,#curt *{touch-action:none}.drag{cursor:grab}
 .facts{display:grid;gap:2px;font-size:19px}.facts b{font-size:21px;color:var(--ice)}
-.dials{display:flex;gap:10px;justify-content:center;position:relative}
-.dials::before{content:"";position:absolute;inset:50px -4px;border-block:3px solid var(--hot);pointer-events:none;z-index:1}
-.wheel,.wheel *{touch-action:pan-y}
-.wheel{width:66px;height:150px;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;background:var(--mid);border-radius:4px;padding-block:50px;cursor:ns-resize;-webkit-mask:linear-gradient(#0005,#000 36%,#000 64%,#0005);mask:linear-gradient(#0005,#000 36%,#000 64%,#0005)}
-.wheel::-webkit-scrollbar{display:none}.wheel:focus-visible{outline:3px solid var(--ice)}
-.wheel b{display:block;height:50px;scroll-snap-align:center;text-align:center;font:400 34px/50px Bowlby,Impact,sans-serif}
+.cx{--brass:linear-gradient(#2c1607,#7d4c1a 9%,#c08a3a 24%,#f3cf7d 41%,#fff0bd 48%,#ecc26a 57%,#a9712a 76%,#5d3512 91%,#241105);position:relative;height:158px;margin:4px auto 2px;width:min(100%,350px);display:grid;grid-template-columns:38px repeat(4,minmax(0,1fr)) 38px;gap:3px;align-items:center;filter:drop-shadow(0 14px 10px #0006)}
+.cx::before{content:"";position:absolute;inset:12px 20px;background:linear-gradient(#0d0310,#4b2a12 45%,#0d0310);z-index:-1}
+.cap{height:158px;background:repeating-linear-gradient(90deg,#0000 0 5px,#2c160766 5px 6px,#fff3 6px 7px),var(--brass);position:relative;z-index:2;transition:transform .7s cubic-bezier(.5,0,.2,1)}
+.cap.l{border-radius:16px 3px 3px 16px}.cap.r{border-radius:3px 16px 16px 3px}
+.cap::after{content:"";position:absolute;top:50%;margin-top:-10px;border:10px solid #0000}.cap.l::after{right:1px;border-left:14px solid #8d1230;border-right:0}.cap.r::after{left:1px;border-right:14px solid #8d1230;border-left:0}
+.ring{height:146px;position:relative;z-index:1;overflow:hidden;border-radius:4px;background:var(--brass);box-shadow:inset 2px 0 1px #fff7,inset -2px 0 2px #2c1607aa;cursor:grab;touch-action:none}.ring *{touch-action:none;pointer-events:none}
+.ring:active{cursor:grabbing}.ring:focus-visible{outline:3px solid var(--ice);outline-offset:1px}
+.ring b,.ring i{position:absolute;left:0;right:0;top:50%;will-change:transform}
+.ring b{height:44px;margin-top:-22px;text-align:center;font:400 35px/44px Bowlby,Impact,sans-serif;color:#381247;text-shadow:0 1.5px 0 #fff2c4b0,0 -1px 0 #0004}
+.ring i{height:3px;margin-top:-1px;background:linear-gradient(#2c1607c0 55%,#fff1c290 55%)}
+.roll{pointer-events:none;position:absolute;right:20px;width:64px;top:43px;height:72px;border-radius:4px;background:linear-gradient(#b79a92,#fff3f0 35%,#fff 48%,#e9d3cd 72%,#8f716c);z-index:0;opacity:0;transition:transform .7s cubic-bezier(.5,0,.2,1),opacity .15s}
+.cx.open .cap.r{transform:translateX(30px)}.cx.open .cap.l{transform:translateX(-14px)}.cx.open .roll{opacity:1;transform:translateX(18px)}
 .sec{transition:opacity .5s;opacity:.32}.sec.on{opacity:1}.sec.on>g{animation:bob 1.1s ease-in-out infinite alternate}.sec.on>g:nth-child(even){animation-delay:-.6s}
 @keyframes bob{to{transform:translateY(-4px)}}
 #pad{height:clamp(190px,34vh,270px);width:100%;background:var(--mid);border-radius:4px;display:block}
@@ -50,9 +56,9 @@ const CONFIG={
   prenom:"Laura",
   signature:"Joyeux Noël Les Coeurs",
   codeBaguette:"1842",
-  cacheBaguette:"Cherche entre les branches du sapin.",
-  cacheBilletsNY:"Cherche dans la poche de ton manteau d’hiver.",
-  cacheFinale:"Cherche là où il dort.",
+  cacheBaguette:"Va voir dans le sapin.",
+  cacheBilletsNY:"va voir dans la poche de ton manteau d’hiver.",
+  cacheFinale:"Va voir là où il se cache.",
   indiceFinal:"Regarde dans la pochette de Ronroco."
 };
 const ISLAND="M-59.0 -530.3L-60.7 -559.1L-57.0 -569.3L-44.2 -577.6L-38.9 -576.6L-33.5 -565.5L-25.6 -561.9L-22.3 -562.9L-19.5 -567.2L-14.8 -568.3L-13.3 -575.4L-6.5 -581.0L10.7 -582.5L18.9 -576.5L21.8 -567.8L20.8 -564.3L23.4 -560.4L24.6 -545.5L24.0 -536.4L18.2 -530.3L22.9 -524.7L20.2 -514.8L20.2 -499.6L17.0 -496.4L8.6 -498.3L10.0 -493.5L14.2 -491.9L16.9 -487.9L15.1 -479.8L17.8 -474.3L18.5 -409.0L26.1 -350.9L32.0 -338.2L75.4 -271.6L97.0 -228.0L105.1 -220.1L127.5 -208.2L139.7 -197.0L152.4 -171.8L152.2 -163.7L141.0 -135.7L142.0 -100.0L134.5 -83.0L137.7 -71.7L157.7 -51.7L158.8 -42.0L150.0 41.9L144.0 72.7L136.7 165.4L144.3 190.4L151.4 203.0L149.9 206.9L145.4 207.6L146.3 210.2L162.8 230.4L175.5 236.3L181.2 247.5L196.0 291.1L203.6 332.7L201.4 340.0L190.3 348.3L189.1 351.8L169.0 366.5L163.4 364.8L135.2 388.2L125.9 405.2L127.1 412.3L119.6 417.9L109.7 444.7L103.5 451.6L103.3 456.1L99.8 459.5L89.7 462.1L75.6 456.3L71.7 449.1L66.2 451.0L60.9 445.7L60.6 435.3L56.9 433.4L50.9 415.8L54.8 411.1L52.6 404.5L46.3 403.6L38.2 382.6L39.9 378.9L50.8 374.3L31.0 322.7L20.7 326.4L16.0 319.8L17.1 315.4L25.9 311.5L5.3 267.8L1.5 268.5L-1.1 265.8L-0.8 262.0L4.5 258.4L-3.8 236.8L-8.4 235.2L-14.1 220.1L-19.4 218.4L-24.9 188.9L-24.0 166.3L-27.1 162.3L-24.9 156.7L-26.6 149.8L-24.9 132.2L-20.3 127.8L-20.3 121.4L-20.8 99.4L-24.3 97.4L-25.0 92.2L-24.2 56.9L-25.8 44.4L-23.9 41.2L-23.9 27.9L-26.2 15.6L-29.5 -195.6L-25.0 -240.7L-25.4 -243.7L-33.6 -246.7L-34.4 -263.1L-32.6 -270.2L-27.1 -272.0L-26.5 -275.2L-26.9 -304.0L-27.9 -315.9L-35.8 -344.0L-38.4 -369.9L-58.8 -400.0L-51.2 -415.9L-49.5 -426.9L-51.4 -512.3L-59.0 -530.3Z",RANDALL="M175.7 -207.5L193.7 -207.6L207.6 -201.5L214.9 -194.0L214.8 -182.4L208.4 -164.2L206.3 -136.5L209.1 -125.7L206.4 -116.4L196.8 -102.3L181.9 -103.4L165.7 -98.2L158.6 -101.9L156.0 -109.7L157.3 -136.0L162.8 -149.4L170.3 -150.2L177.8 -153.8L175.0 -158.4L173.1 -158.3L176.8 -160.1L172.3 -158.3L175.7 -154.4L170.7 -151.2L170.8 -157.5L165.6 -157.1L162.0 -175.1L156.8 -183.0L154.3 -182.3L150.4 -198.1L147.7 -198.2L150.5 -199.6L147.9 -201.1L150.0 -209.3L160.8 -214.7L175.7 -207.5Z",ROOS="M179.5 -26.8L170.6 62.9L164.1 98.0L157.8 118.5L156.1 93.0L162.1 43.7L165.3 -14.4L168.9 -30.6L174.1 -39.1L179.5 -26.8Z";
@@ -139,14 +145,14 @@ const dragPin=(s,on,start)=>{const p=s.querySelector("#pin");let c=start;const p
 const hint=t=>`<button class="quiet" id="hint" data-h="${t}">Un indice</button>`;
 
 const SC=[
-{n:"Accueil",art:()=>svg(hotel()),html:`<h1>Le mystère Belleclaire</h1><p>Pour ${CONFIG.prenom}. Prends l’annonce de 1903 en main. L’hôtel existe toujours, à la même adresse. Sauras-tu la placer sur la carte ?</p><button id="ok">Ouvrir la carte</button>`,run(){$("#ok").onclick=()=>{audio();good();next()}}},
+{n:"Accueil",art:()=>svg(hotel()),html:`<h1>Le mystère Belleclaire</h1><p>Pour ${CONFIG.prenom}. Regarde bien cette vieille annonce : l’hôtel existe encore, à la même adresse. Tu saurais le retrouver sur la carte ?</p><button id="ok">Ouvrir la carte</button>`,run(){$("#ok").onclick=()=>{audio();good();next()}}},
 
 {n:"Carte de Manhattan",art:()=>svg(`<rect x="-400" y="-700" width="1000" height="1400" fill="var(--mid)"/>${Array.from({length:44},(_,i)=>`<path d="M${rnd(i,560)-180} ${rnd(i+50,780)-300}q14-6 34 0" stroke="var(--g)" stroke-width="4" stroke-linecap="round" fill="none"/>`).join("")}
   <g fill="var(--paper)"><path d="${ISLAND}"/><path d="${RANDALL}" opacity=".75"/><path d="${ROOS}" opacity=".75"/></g><path d="M32.8 69.7L33.4 -135.4L75.7 -135.5L75.6 69.4z" fill="#2f9c86"/><path d="M32.8 69.7L33.4 -135.4L75.7 -135.5L75.6 69.4z" fill="url(#cut)" opacity=".5"/>
   <path d="M-24 250H140M-26 139.6H140M-28 69.7H142M-27 -135.5H142M-27 -210H50" stroke="var(--g)" stroke-width="1.6" opacity=".45"/><path d="${BWAY}" fill="none" stroke="var(--hot)" stroke-width="5" stroke-linejoin="round"/>
   <g font-size="19" fill="var(--paper)"><text x="192" y="256">14e Rue</text><text x="152" y="146">42e Rue</text><text x="196" y="76">59e Rue</text><text x="222" y="-129" >110e Rue</text><text x="-116" y="-204" >125e Rue</text><text x="-130" y="40" font-size="24" fill="var(--ice)">Hudson</text></g><text transform="translate(60 14) rotate(-90)" text-anchor="start" font-size="17" fill="var(--g)">Central Park</text><text transform="translate(98 420) rotate(-90)" font-size="17" fill="var(--g)">Broadway</text>${pin()}`,`class="drag" id="map" tabindex="0" data-k="1.25" data-step="10" aria-label="Carte de Manhattan"`,"-190 -300 585 780","xMidYMid slice"),
- html:`<h2>Où se trouve cette adresse ?</h2><p class="say" role="status">Lis l’annonce, puis fais glisser l’hôtel jusqu’au bon quartier.</p><div class="row"><button id="ok">C’est là</button>${hint("Il se trouve à l’ouest de Central Park, le long de Broadway.")}</div>`,
- run(){const at=dragPin($("#map"),(x,y)=>[Math.max(-170,Math.min(375,x)),Math.max(-270,Math.min(470,y))],[285,330]);$("#ok").onclick=()=>{const [x,y]=at(),d=Math.hypot(x-0,y-0);if(d<42){good();next()}else say(d<90?"Tu brûles.":d<190?"C’est tiède.":d<320?"C’est froid.":"Brr, c’est glacial.",1)}}},
+ html:`<h2>C’est dans quel coin ?</h2><p class="say" role="status">Fais glisser l’hôtel jusqu’au bon quartier.</p><div class="row"><button id="ok">C’est là</button>${hint("Il se trouve à l’ouest de Central Park, le long de Broadway.")}</div>`,
+ run(){const at=dragPin($("#map"),(x,y)=>[Math.max(-170,Math.min(375,x)),Math.max(-270,Math.min(470,y))],[285,330]);$("#ok").onclick=()=>{const [x,y]=at(),d=Math.hypot(x-0,y-0);if(d<42){good();next()}else say(d<90?"Tu brûles.":d<190?"Tu chauffes.":d<320?"C’est froid.":"Brr, c’est glacial.",1)}}},
 
 {n:"Coin de rue",art(){const Y=s=>(77-s)*80.5,bx=s=>s>=79?0:(79-s)*15.5,av=[["Riverside Drive",-330],["West End Avenue",-125],["Amsterdam Avenue",135],["Columbus Avenue",378],["Central Park West",622]];let g="";
   for(let s=68;s<=90;s++)g+=`<path d="M-330 ${Y(s)}H622" stroke="var(--g)" stroke-width="${[72,79,86].includes(s)?17:8}" opacity="${[72,79,86].includes(s)?1:.75}"/>`;
@@ -154,23 +160,26 @@ const SC=[
   ${av.map(([n,x])=>`<path d="M${x} -1400V1400" stroke="var(--g)" stroke-width="15"/>`).join("")}<path d="M0 -1400V${Y(79)}L${bx(68)} ${Y(68)}" stroke="var(--hot)" stroke-width="26" fill="none"/>
   ${[72,79,86].map(s=>`<g transform="translate(-228 ${Y(s)})"><rect x="-68" y="-27" width="136" height="54" rx="6" fill="var(--g)"/><text y="12" text-anchor="middle" font-size="36" fill="var(--paper)">${s}e Rue</text></g>`).join("")}
   ${[["West End Avenue",-125,"var(--g)"],["Broadway",0,"var(--hot)"],["Amsterdam Avenue",135,"var(--g)"],["Columbus Avenue",378,"var(--g)"]].map(([n,x,f])=>`<g transform="translate(${x} ${Y(80)-8}) rotate(-90)"><rect x="-8" y="-24" width="${n.length*17+14}" height="48" rx="6" fill="${f}"/><text x="4" y="12" font-size="34" fill="${f==="var(--g)"?"var(--paper)":"var(--g)"}">${n}</text></g>`).join("")}<text transform="translate(676 60) rotate(-90)" font-size="38" fill="var(--paper)">Central Park</text>${pin()}`,`class="drag" id="map" tabindex="0" data-k="3.1" data-step="82" aria-label="Plan du quartier"`,"-370 -640 1070 1110","xMidYMid meet")},
- html:`<h2>À quel coin de rue ?</h2><p class="say" role="status">Pose l’hôtel au croisement indiqué sur l’annonce.</p><div class="row"><button id="ok">Poser l’hôtel ici</button>${hint("Les numéros des rues diminuent vers le bas. Compte à partir de la 79e.|Broadway et 77e Rue : deux rues sous la 79e.")}</div>`,
+ html:`<h2>À quel coin de rue ?</h2><p class="say" role="status">Pose l’hôtel au bon croisement.</p><div class="row"><button id="ok">Poser l’hôtel ici</button>${hint("Les numéros des rues diminuent vers le bas. Compte à partir de la 79e.|Broadway et 77e Rue : deux rues sous la 79e.")}</div>`,
  run(){let k;const at=dragPin($("#map"),(x,y)=>{const s=Math.round(Math.max(70,Math.min(85,77-y/80.5))),b=s>=79?0:(79-s)*15.5,a=[-330,-125,b,...(Math.abs(b-135)<30?[]:[135]),378,622],c=a.reduce((p,q)=>Math.abs(q-x)<Math.abs(p-x)?q:p);k=[s,c===b];return [c,(77-s)*80.5]},[378,402]);
   $("#ok").onclick=()=>{if(k[0]===77&&k[1]){good();next()}else say(k[1]?"Bonne avenue, mauvaise rue.":k[0]===77?"Bonne rue, mauvaise avenue.":"Pas ici. Relis l’adresse sur l’annonce.",1)}}},
 
-{n:"Indice : la baguette",art:()=>svg(tree()),html:`<h2>Hotel Belleclaire, trouvé !</h2><p>Descends Broadway de douze rues : des musiciens t’attendent. Mais la baguette du chef a disparu. <b>${CONFIG.cacheBaguette}</b></p><button id="ok">J’ai la baguette</button>`,run(){$("#ok").onclick=next}},
+{n:"Indice : la baguette",art:()=>svg(tree()),html:`<h2>Hotel Belleclaire, trouvé !</h2><p>Douze rues plus bas sur Broadway, un orchestre t’attend. Mais le chef a perdu sa baguette… <b>${CONFIG.cacheBaguette}</b></p><button id="ok">J’ai la baguette</button>`,run(){$("#ok").onclick=next}},
 
 {n:"Numéro de la baguette",art:()=>svg(`<g transform="translate(0 -4)"><path d="M58 300L330 52" stroke="var(--paper)" stroke-width="8" stroke-linecap="round"/><path d="M30 326q-9-21 12-33q22-9 33 3q7 17-12 32q-20 13-33-2z" fill="var(--hot)"/><path d="M92 268q40 20 74 66" stroke="var(--ice)" stroke-width="3" fill="none"/><g transform="rotate(24 200 360)"><path d="M150 322h122v66H150l-20-33z" fill="var(--ice)"/><circle cx="150" cy="355" r="6" fill="var(--g)"/><text x="216" y="370" text-anchor="middle" fill="var(--g)" style="font:400 40px Bowlby,Impact">????</text></g></g>${[[300,150],[338,190],[70,120],[120,70],[250,250]].map(([x,y],i)=>`<g transform="translate(${x} ${y}) rotate(${i*14-24})" fill="${i%2?"var(--hot)":"var(--ice)"}"><ellipse rx="11" ry="8" transform="rotate(-20)"/><path d="M8-3V-42q16 5 15 21q-5-10-11-11v31z"/></g>`).join("")}`),
- html:`<h2>Quel numéro porte-t-elle ?</h2><div class="dials">${[0,1,2,3].map(i=>`<div class="wheel" tabindex="0" role="spinbutton" aria-label="Chiffre ${i+1}" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0">${[0,1,2,3,4,5,6,7,8,9].map(d=>`<b>${d}</b>`).join("")}</div>`).join("")}</div><p class="say" role="status">Fais glisser les chiffres.</p><button id="ok">Réveiller l’orchestre</button>`,
- run(){const H=50,W=[...app.querySelectorAll(".wheel")],val=w=>Math.max(0,Math.min(9,Math.round(w.scrollTop/H))),to=(w,d)=>w.scrollTo({top:Math.max(0,Math.min(9,d))*H,behavior:calm?"auto":"smooth"});
-  W.forEach(w=>{let last=0,y=null,s0=0,moved=0;w.onscroll=()=>{const v=val(w);if(v!==last){last=v;w.setAttribute("aria-valuenow",v);tone(N(76+v),0,.12,.06)}};
-   w.onclick=e=>{if(!moved&&e.target.tagName==="B")to(w,+e.target.textContent)};
-   w.onkeydown=e=>{const k={ArrowDown:1,ArrowUp:-1}[e.key];if(k){e.preventDefault();to(w,val(w)+k)}else if(/^\d$/.test(e.key))to(w,+e.key)};
-   /* À la souris, on glisse aussi ; au doigt, le défilement natif s’en charge. */
-   w.onpointerdown=e=>{moved=0;if(e.pointerType!=="mouse")return;y=e.clientY;s0=w.scrollTop;w.style.scrollSnapType="none";w.setPointerCapture(e.pointerId)};
-   w.onpointermove=e=>{if(y===null)return;if(Math.abs(e.clientY-y)>4)moved=1;if(moved)w.scrollTop=s0-(e.clientY-y)};
-   w.onpointerup=w.onpointercancel=e=>{if(y===null)return;y=null;const d=val(w);w.scrollTop=moved?d*H:w.scrollTop;w.style.scrollSnapType="";if(!moved){const b=document.elementFromPoint(e.clientX,e.clientY);if(b?.tagName==="B"&&w.contains(b))to(w,+b.textContent);moved=1}}});
-  $("#ok").onclick=()=>{audio();W.map(val).join("")===CONFIG.codeBaguette?(good(),next()):say("Ce n’est pas le bon numéro. Regarde l’étiquette.",1)}}},
+ html:`<h2>Quel numéro est accroché à la baguette ?</h2><div class="cx"><div class="cap l"></div>${[0,1,2,3].map(i=>`<div class="ring" tabindex="0" role="spinbutton" aria-label="Chiffre ${i+1}" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0">${[0,1,2,3,4,5,6,7,8,9].map(d=>`<b>${d}</b><i></i>`).join("")}</div>`).join("")}<div class="roll"></div><div class="cap r"></div></div><p class="say" role="status">Fais tourner les anneaux.</p><button id="ok">Ouvrir</button>`,
+ run(){
+  /* Un cryptex : quatre anneaux de dix faces. Chaque chiffre est posé sur un cylindre de rayon R, à 36° du suivant. */
+  const R=73,A=Math.PI/5,mod=(a,n)=>((a%n)+n)%n,rings=[...app.querySelectorAll(".ring")].map(el=>({el,b:[...el.querySelectorAll("b")],l:[...el.querySelectorAll("i")],pos:0,last:0,raf:0}));
+  const lay=(e,k)=>{let a=mod(k,10);if(a>5)a-=10;a*=A;const c=Math.cos(a);e.style.visibility=c>.08?"visible":"hidden";e.style.transform=`translateY(${(R*Math.sin(a)).toFixed(2)}px) scaleY(${Math.max(c,.01).toFixed(3)})`;e.style.opacity=Math.min(1,c*1.15).toFixed(2)};
+  const draw=r=>{r.b.forEach((e,d)=>lay(e,d-r.pos));r.l.forEach((e,d)=>lay(e,d+.5-r.pos));const v=mod(Math.round(r.pos),10);if(v!==r.last){r.last=v;r.el.setAttribute("aria-valuenow",v);noise(0,.025,.22,3200);tone(190,0,.05,.09,"square",900)}};
+  const turn=(r,to)=>{cancelAnimationFrame(r.raf);const from=r.pos,t0=performance.now(),T=calm?1:Math.min(700,220+Math.abs(to-from)*90);r.goal=to;const f=t=>{const k=Math.min(1,Math.max(0,(t-t0)/T));r.pos=from+(to-from)*(1-(1-k)**3);if(k===1)r.pos=mod(to,10);draw(r);if(k<1)r.raf=requestAnimationFrame(f);else r.goal=r.pos};r.raf=requestAnimationFrame(f)};
+  rings.forEach(r=>{const el=r.el;let y=null,y0=0,t=0,v=0;r.goal=0;draw(r);
+   el.onpointerdown=e=>{audio();cancelAnimationFrame(r.raf);y=y0=e.clientY;t=e.timeStamp;v=0;try{el.setPointerCapture(e.pointerId)}catch{}};
+   el.onpointermove=e=>{if(y===null)return;const d=(y-e.clientY)/(R*A),dt=Math.max(1,e.timeStamp-t);v=.6*v+.4*d/dt;r.pos+=d;y=e.clientY;t=e.timeStamp;draw(r)};
+   el.onpointerup=el.onpointercancel=e=>{if(y===null)return;const tap=Math.abs(e.clientY-y0)<7,b=el.getBoundingClientRect(),o=e.clientY-(b.top+b.height/2);y=null;if(e.timeStamp-t>90)v=0;turn(r,Math.round(r.pos+(tap?(Math.abs(o)<24?0:Math.sign(o)):Math.max(-4,Math.min(4,v*170)))))};
+   el.onkeydown=e=>{const k={ArrowDown:1,ArrowUp:-1}[e.key];if(k){e.preventDefault();turn(r,Math.round(r.goal)+k)}else if(/^\d$/.test(e.key))turn(r,+e.key)}});
+  let done=0;$("#ok").onclick=()=>{audio();if(done)return;if(rings.map(r=>mod(Math.round(r.goal),10)).join("")===CONFIG.codeBaguette){done=1;$(".say").textContent="";$(".cx").classList.add("open");noise(0,.09,.5,700);tone(95,.02,.3,.3,"sine");setTimeout(good,250);setTimeout(next,calm?300:1300)}else say("Ce n’est pas le bon numéro. Regarde l’étiquette.",1)}}},
 
 {n:"Diriger l’orchestre",art:()=>svg(orch(),"","0 0 390 280"),html:`<h2 id="ti">Dirige les percussions</h2><p class="say" role="status"></p><svg id="pad" class="drag" tabindex="0" viewBox="0 0 300 220" aria-label="Zone pour diriger"></svg>`,
  run(){const P={t:[150,24],d:[150,196],l:[52,138],r:[248,138],u:[150,24]},LV=[["les percussions","du",[0,1,0]],["les vents","dru",[0,2,1]],["les cordes","dlru",[0,1,3]]],W={d:"en bas",u:"en haut",l:"à gauche",r:"à droite"},V={d:[0,1],u:[0,-1],l:[-1,0],r:[1,0]};
@@ -179,11 +188,11 @@ const SC=[
      if(!hide&&on){const t=Math.atan2(B[1]-A[1],B[0]-A[0])*180/Math.PI;s+=`<path d="M-22-15L2 0-22 15" transform="translate(${B}) rotate(${t})" fill="none" stroke="var(--paper)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`}});
      s+=`<g>${[...q].map((_,i)=>`<circle cx="${150+(i-(q.length-1)/2)*26}" cy="212" r="6" fill="${i<bt?"var(--hot)":"var(--g)"}"/>`).join("")}</g>`;
      pad.innerHTML=s+`<polyline id="tr" fill="none" stroke="var(--hot)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
-     $("#ti").textContent="Dirige "+LV[lv][0];say(hide?"Encore une fois, de mémoire.":bar?"Pareil, encore une mesure.":`Trace avec ton doigt : ${[...q].map(c=>W[c]).join(", ")}.`)};
+     $("#ti").textContent="Dirige "+LV[lv][0];say(hide?"Et maintenant, de mémoire.":bar?"Encore une fois.":`Trace avec ton doigt : ${[...q].map(c=>W[c]).join(", ")}.`)};
   const play=()=>{const c=CH[LV[lv][2][bar]];if(lv===0)drum(0,bt);if(lv===1){wind(c);if(!bt)drum()}if(lv===2){bow(c);tone(N(c[bt]+12),0,1,.14);if(!bt)drum()}};
   const hit=()=>{play();const q=LV[lv][1];last=q[bt];bt++;if(bt===q.length){bt=0;bar++;if(bar===3){app.querySelector(`[data-s="${lv}"]`).classList.add("on");bar=0;lv++;if(lv===3){done=1;setTimeout(win,500);return}}}draw()};
-  const miss=()=>{bad();bt=0;if(bar===2)bar=1;draw();say("Les musiciens sont perdus ! Reprends la mesure.",1);an=null;last=""};
-  const win=()=>{finale();$(".panel").innerHTML=`<h2>L’orchestre est prêt</h2><p>Il ne manque plus que le public. Là-bas, il fera encore froid. <b>${CONFIG.cacheBilletsNY}</b></p><button id="ok">J’ai trouvé</button>`;$("#ok").onclick=next};
+  const miss=()=>{bad();bt=0;if(bar===2)bar=1;draw();say("Oups, tu as perdu les musiciens ! On reprend.",1);an=null;last=""};
+  const win=()=>{finale();$(".panel").innerHTML=`<h2>L’orchestre est prêt</h2><p>Il ne manque plus que nous dans la salle. Il fera encore froid là-bas : <b>${CONFIG.cacheBilletsNY}</b></p><button id="ok">J’ai trouvé</button>`;$("#ok").onclick=next};
   const feel=(x,y)=>{if(!an||done)return;const e=LV[lv][1][bt],dx=x-an[0],dy=y-an[1];let dir=Math.abs(dx)>Math.abs(dy)*1.1?(dx>0?"r":"l"):Math.abs(dy)>Math.abs(dx)*1.1?(dy>0?"d":"u"):"";const L=Math.hypot(dx,dy),f=dx*V[e][0]+dy*V[e][1];
     if(f>44&&f>L*.55){hit();an=[x,y];return}if(last&&(dx*V[last][0]+dy*V[last][1])>4&&dir===last){an=[x,y];return}if(L>78&&dir&&dir!==e&&f<L*.4)miss()};
   pad.onpointerdown=e=>{audio();try{pad.setPointerCapture(e.pointerId)}catch{}an=pt(pad,e);trail=[an];last=""};
@@ -191,7 +200,7 @@ const SC=[
   pad.onpointerup=pad.onpointercancel=()=>{an=null;trail=[];$("#tr")?.setAttribute("points","")};
   pad.onkeydown=e=>{const k={ArrowDown:"d",ArrowUp:"u",ArrowLeft:"l",ArrowRight:"r"}[e.key];if(k&&!done){e.preventDefault();k===LV[lv][1][bt]?hit():miss()}};draw()}},
 
-{n:"Billets pour New York",art:()=>svg(nyTicket()),html:`<h2>On part à New York !</h2><div class="facts"><b>Samedi 6 mars 2027, 19 h 30</b><span>El Payador Perseguido, de Gustavo Santaolalla</span><span>New York Philharmonic, David Geffen Hall</span><span>Et une chambre à l’Hotel Belleclaire</span></div><button id="ok">Baisser le rideau</button>`,run(){finale();$("#ok").onclick=next}},
+{n:"Billets pour New York",art:()=>svg(nyTicket()),html:`<h2>On part à New York !</h2><div class="facts"><b>Samedi 6 mars 2027, 19 h 30</b><span>El Payador Perseguido, de Gustavo Santaolalla</span><span>New York Philharmonic, David Geffen Hall</span><span>Et on dort à l’Hotel Belleclaire</span></div><button id="ok">Baisser le rideau</button>`,run(){finale();$("#ok").onclick=next}},
 
 {n:"Rideau (le rappel est caché ici)",full:1,art:()=>`<svg id="curt" viewBox="0 0 390 800" preserveAspectRatio="xMidYMid slice"><rect width="390" height="800" fill="#05403f"/><g class="half l">${folds(-3)}</g><g class="half r">${folds(195)}</g><path d="M-10 0h410v70q-34 34-68 0q-34 34-68 0q-34 34-68 0q-34 34-68 0q-34 34-68 0q-35 34-70 0z" fill="var(--mid)"/><g id="fin"><text x="195" y="380" text-anchor="middle" fill="var(--paper)" style="font:400 76px Bowlby,Impact">Fin</text><text id="mot" x="195" y="430" text-anchor="middle" fill="var(--paper)" font-size="24">${CONFIG.signature}</text></g></svg>`,html:"",
  run(){let n=0,o=0;const c=$("#curt");if(bis)$("#mot").textContent="Tapote pour applaudir !";c.onpointerdown=e=>{if(o)return;n++;if(n>4){clap();const [x,y]=pt(c,e);const g=document.createElementNS("http://www.w3.org/2000/svg","g");g.setAttribute("transform",`translate(${x} ${y})`);g.innerHTML=`<path class="pop" d="M0-34l6 20 18-12-9 19 21 3-20 9 13 17-21-7-2 21-9-20-16 14 5-21-21 1 18-12-14-16 21 5z" fill="var(--paper)"/>`;c.append(g);setTimeout(()=>g.remove(),420)}
@@ -202,18 +211,18 @@ const SC=[
   ${[[-20,-330,1],[62,-352,1.25],[150,-318,.95],[214,-296,.8],[-96,-372,1.1],[-190,-400,1.2],[120,-420,1.3],[-10,-440,1.3],[230,-400,1.2]].map(([x,y,k])=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-44 30L0-34L44 30z" fill="var(--g)"/><path d="M0-34L-17-9l8-3 7 8 8-9 9 5z" fill="var(--ice)"/></g>`).join("")}
   <path d="M31 -190L46 -228" stroke="var(--hot)" stroke-width="5"/>
   <g transform="translate(-265 -150)"><path d="M-26 4h52l-10 13h-33z" fill="var(--hot)"/><path d="M0 0v-36l22 32zM-4 0v-26l-16 24z" fill="var(--paper)"/></g><g id="posed"></g>${pin()}`,`class="drag" id="map" tabindex="0" data-k="1.5" data-step="12" aria-label="Carte sans nom"`,"-400 -300 660 620","xMidYMid meet"),
- html:`<h2>Tu reconnais cet endroit ?</h2><p class="say" role="status">Pose la maison là où on a d’abord habité.</p><div class="row"><button id="ok">C’est là</button>${hint("Un grand parc au bord de l’eau, un pont rouge, des montagnes juste en face…|C’est Vancouver. On a commencé à Yaletown, puis on a déménagé à Kitsilano.")}</div>`,
+ html:`<h2>Tu reconnais cet endroit ?</h2><p class="say" role="status">Place la maison là où on a habité en premier.</p><div class="row"><button id="ok">C’est là</button>${hint("Un grand parc au bord de l’eau, un pont rouge, des montagnes juste en face…|C’est Vancouver. On a commencé à Yaletown, puis on a déménagé à Kitsilano.")}</div>`,
  run(){const start=()=>dragPin($("#map"),(x,y)=>[Math.max(-390,Math.min(250,x)),Math.max(-290,Math.min(310,y))],[-150,-60]);let at=start(),one=0;
   const yale=(x,y)=>Math.hypot(x-105,y-25)<44,kits=(x,y)=>x>-142&&x<50&&y>-14&&y<138,home=(x,y,n,dy)=>`<g class="pop" style="transform-origin:${x}px ${y}px"><path d="M${x-15} ${y+12}v-20l15-14 15 14v20z" fill="var(--hot)" stroke="var(--g)" stroke-width="3"/></g><text x="${x}" y="${y+dy}" text-anchor="middle" font-size="25" fill="var(--g)">${n}</text>`;
   $("#ok").onclick=()=>{const [x,y]=at();
-   if(!one){if(yale(x,y)){one=1;good();at=start();$("#posed").innerHTML=home(105,25,"Yaletown",-33);say("Oui ! Et ensuite, on a déménagé où ?")}else say(kits(x,y)?"Ça, c’était notre deuxième adresse. Et avant ?":Math.hypot(x-105,y-25)<95?"Tu brûles.":"Pas ici.",1);return}
+   if(!one){if(yale(x,y)){one=1;good();at=start();$("#posed").innerHTML=home(105,25,"Yaletown",-33);say("Oui ! Et après ?")}else say(kits(x,y)?"Ça, c’était après. Et avant ?":Math.hypot(x-105,y-25)<95?"Tu brûles.":"Pas ici.",1);return}
    if(!kits(x,y)){say(Math.hypot(x+45,y-65)<150?"Tu brûles.":"Pas ici.",1);return}
    $("#posed").innerHTML=`<path d="M105 25Q40 100 -48 72" stroke="var(--hot)" stroke-width="5" stroke-dasharray="1 11" stroke-linecap="round" fill="none"/>`+home(105,25,"Yaletown",-33)+home(-48,72,"Kitsilano",42);$("#pin").remove();$("#map").onpointerdown=$("#map").onpointermove=$("#map").onkeydown=null;finale();
-   $(".panel").innerHTML=`<h1>Vancouver !</h1><p>D’abord Yaletown, puis Kitsilano. Et la prochaine fois, c’est pour bientôt.</p><button id="ok">Continuer</button>`;$("#ok").onclick=next}}},
+   $(".panel").innerHTML=`<h1>Vancouver !</h1><p>D’abord Yaletown, puis Kits. Et si on y retournait ?</p><button id="ok">Continuer</button>`;$("#ok").onclick=next}}},
 
-{n:"Indice : le disque",act:2,art:()=>svg(vista()),html:`<h2>On y retourne !</h2><p>Ton morceau préféré de Santaolalla traverse l’Argentine du sud au nord. Nous aussi, on remonte vers le nord. <b>${CONFIG.cacheFinale}</b></p><p class="say" role="status"></p><div class="row"><button id="ok">J’ai trouvé</button>${hint(CONFIG.indiceFinal)}</div>`,run(){$("#ok").onclick=next}},
+{n:"Indice : le disque",act:2,art:()=>svg(vista()),html:`<h2>On y retourne !</h2><p>Ton morceau préféré de Santaolalla traverse l’Argentine du sud au nord. Nous aussi, on met le cap au nord. <b>${CONFIG.cacheFinale}</b></p><p class="say" role="status"></p><div class="row"><button id="ok">J’ai trouvé</button>${hint(CONFIG.indiceFinal)}</div>`,run(){$("#ok").onclick=next}},
 
-{n:"Billets pour Vancouver",act:2,art:()=>svg(vista()),html:`<h1>Cinq ans plus tard, on y retourne</h1><div class="facts"><b>Jeudi 1er avril 2027, 19 h 30</b><span>Gustavo Santaolalla joue Ronroco</span><span>Chan Centre, UBC, Vancouver</span></div><p>Mets la face A. Ton morceau préféré de Santaolalla est le dernier.</p>`,run(){strum(CH[0]);strum(CH[2],.6);strum(CH[1],1.2)}}
+{n:"Billets pour Vancouver",act:2,art:()=>svg(vista()),html:`<h1>Cinq ans plus tard, on y retourne</h1><div class="facts"><b>Jeudi 1er avril 2027, 19 h 30</b><span>Gustavo Santaolalla joue Ronroco</span><span>Chan Centre, UBC, Vancouver</span></div>`,run(){strum(CH[0]);strum(CH[2],.6);strum(CH[1],1.2)}}
 ];
 const show=()=>{const s=SC[S.i]||SC[0];document.body.dataset.act=s.act||1;
  app.innerHTML=(s.art?`<div class="art">${s.art()}</div>`:"")+(s.html?`<div class="panel" ${s.art?"":'style="flex:1 1 0;overflow:auto;align-content:start;gap:9px;padding-top:14px"'}>${s.html}</div>`:"")+
