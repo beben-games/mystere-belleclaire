@@ -13,7 +13,7 @@
 html,body{height:100%}
 body{margin:0;background:var(--g);color:var(--paper);font:18px/1.45 "Alegreya Sans",Verdana,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:background .8s}
 h1,h2{font:400 32px/1.05 Bowlby,Impact,sans-serif;margin:0;text-wrap:balance}
-h2{font-size:25px}p{margin:0;text-wrap:pretty}
+h2{font-size:25px}p{margin:0}
 button{font:700 18px/1.2 "Alegreya Sans",sans-serif;color:var(--g);background:var(--hot);border:0;border-radius:4px;min-height:50px;padding:10px 20px;cursor:pointer}
 button:active{transform:translateY(2px)}button:focus-visible,svg:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
 .quiet{background:none;color:var(--ice);text-decoration:underline;text-underline-offset:4px;padding:10px 0;min-height:44px}
@@ -71,6 +71,10 @@ let S={i:0};try{S.i=Math.min(+localStorage.getItem("concert-cache")||0,20)}catch
 /* Le QR de la carte « rappel » ouvre …#rappel : il mène toujours au rideau. On retire ensuite #rappel de l’adresse, pour qu’un rechargement garde la progression. */
 const RIDEAU=7;let bis=false;try{bis=localStorage.getItem("concert-bis")==="1"}catch{}
 const setBis=v=>{bis=v;try{localStorage.setItem("concert-bis",v?"1":"0")}catch{}};
+/* Typographie : espace insécable avant : ; ? ! », et dans les dates, heures et noms de rue. */
+const fr=t=>t.replace(/ (?=[:;?!»])/g,"\u00a0").replace(/(\d) (?=h\b|mars|avril)/g,"$1\u00a0").replace(/\bh (?=\d)/g,"h\u00a0").replace(/(\d(?:er|e)) (?=Rue|avril)/g,"$1\u00a0").replace(/New (?=York)/g,"New\u00a0");
+const tidy=n=>{if(n.nodeType===3){const t=fr(n.data);if(t!==n.data)n.data=t}else n.childNodes.forEach(tidy)};
+new MutationObserver(m=>m.forEach(x=>x.type==="characterData"?tidy(x.target):x.addedNodes.forEach(tidy))).observe(app,{childList:true,subtree:true,characterData:true});
 const rappel=()=>{if(location.hash!=="#rappel")return false;S.i=RIDEAU;setBis(true);save();try{history.replaceState(null,"",location.pathname+location.search)}catch{}return true};
 const save=()=>{try{localStorage.setItem("concert-cache",S.i)}catch{}};
 
@@ -91,7 +95,7 @@ const clap=()=>{noise(0,.07,.5,1500);noise(.012,.06,.3,2300)};
 /* ---------- Dessin ---------- */
 const DEFS=`<defs><pattern id="cut" width="46" height="34" patternUnits="userSpaceOnUse"><path d="M3 5q9-3 17 0q-9 2-17 0M27 12q8-2 15 1q-8 1-15-1M8 21q7-3 14 0q-7 2-14 0M30 28q6-2 12 0q-6 2-12 0" fill="var(--g)"/></pattern></defs>`;
 const svg=(b,o="",vb="0 0 390 440",ar="xMidYMax slice")=>`<svg viewBox="${vb}" preserveAspectRatio="${ar}" ${o}>${DEFS}${b}</svg>`;
-const snow=(n,h=380)=>Array.from({length:n},(_,i)=>`<circle cx="${rnd(i,390)}" cy="${rnd(i+99,h)}" r="${1.2+rnd(i+7,2.2)}" fill="var(--paper)"/>`).join("");
+const snow=(n,h=380)=>Array.from({length:n+14},(_,i)=>`<circle cx="${rnd(i,390)}" cy="${i<n?rnd(i+99,h):-rnd(i+99,130)}" r="${1.2+rnd(i+7,2.2)}" fill="var(--paper)"/>`).join("");
 const cutRect=(x,y,w,h,f,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="url(#cut)" opacity=".5"/>`;
 const hotel=()=>{let w="";const lit=(i)=>rnd(i*3.3)>.42?"var(--paper)":"var(--g)";let k=0;
   for(let r=0;r<7;r++){const y=152+r*30;for(const x of [48,76,104,262,290,318])w+=`<path d="M${x} ${y+19}v-14q8-8 16 0v14z" fill="${lit(++k)}"/>`;for(const x of [150,183,216])w+=`<path d="M${x} ${y+20}v-15q10-9 20 0v15z" fill="${lit(++k)}"/>`}
@@ -104,7 +108,7 @@ const hotel=()=>{let w="";const lit=(i)=>rnd(i*3.3)>.42?"var(--paper)":"var(--g)
   `<rect x="126" y="100" width="138" height="9" fill="var(--paper)"/><circle cx="195" cy="126" r="13" fill="var(--paper)"/><path d="M195 118v8l6 3" stroke="var(--g)" stroke-width="2.5" fill="none"/>`+w+
   `<rect x="30" y="358" width="330" height="8" fill="var(--paper)"/><path d="M168 400v-26q27-26 54 0v26z" fill="var(--g)"/><path d="M176 400v-22q19-16 38 0v22z" fill="var(--ice)"/><path d="M160 372q35-30 70 0z" fill="var(--paper)"/>`+
   [48,92,262,306].map(x=>`<path d="M${x} 386v-10q17-10 34 0v10z" fill="var(--ice)"/>`).join("")+
-  `<path d="M0 392q90-13 195-4t195-3v60H0z" fill="var(--paper)"/><path d="M20 414q60-8 110 0M230 420q60-8 130 0M110 430q40-5 80 0" stroke="var(--ice)" stroke-width="4" stroke-linecap="round" fill="none"/>`+
+  `<path d="M-500 392H0q90-13 195-4t195-3h500v60H-500z" fill="var(--paper)"/><path d="M20 414q60-8 110 0M230 420q60-8 130 0M110 430q40-5 80 0" stroke="var(--ice)" stroke-width="4" stroke-linecap="round" fill="none"/>`+
   `<path d="M18 400v-74" stroke="var(--g)" stroke-width="5"/><circle cx="18" cy="318" r="10" fill="var(--ice)"/><path d="M372 402v-74" stroke="var(--g)" stroke-width="5"/><circle cx="372" cy="320" r="10" fill="var(--ice)"/>`};
 const tree=()=>{let t="";for(let r=0;r<6;r++){const y=66+r*50,w=42+r*24;t=`<path d="M195 ${y-46}q-10 40-${w} ${72}q14 6 26-3q8 13 24 2q9 12 25 1q9 11 25 0q10 11 26-1q12 11 25-2q12 9 26 3Q205 ${y+20} 195 ${y-46}z" fill="${r%2?"#2f9c86":"#23806f"}" transform="translate(${195-195} 0)"/>`+t}
   t="";for(let r=5;r>=0;r--){const y=30+r*52,w=48+r*25,c=r%2?"#2f9c86":"#1f7a6a";let d=`M195 ${y}L${195-w} ${y+92}`;const n=6;for(let i=0;i<n;i++){const x=195-w+(i+1)*2*w/n;d+=`q${w/n} 15 ${2*w/n} 0`}t+=`<path d="${d}z" fill="${c}"/><path d="${d}z" fill="url(#cut)" opacity=".55"/>`}
@@ -112,7 +116,7 @@ const tree=()=>{let t="";for(let r=0;r<6;r++){const y=66+r*50,w=42+r*24;t=`<path
   return snow(50,400)+`<rect x="178" y="380" width="34" height="50" fill="var(--mid)"/>`+t+
   `<path d="M126 316L262 250" stroke="var(--paper)" stroke-width="4" stroke-linecap="round"/><ellipse cx="122" cy="318" rx="13" ry="7" transform="rotate(-26 122 318)" fill="var(--hot)"/><path d="M168 276q22 24 58 14" stroke="#1f7a6a" stroke-width="13" fill="none" stroke-linecap="round"/>`+
   o.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${8+i%3*2}" fill="${["var(--hot)","var(--paper)","var(--ice)"][i%3]}"/><path d="M${x-4} ${y-3}q3-4 7-2" stroke="var(--g)" stroke-width="1.6" fill="none"/>`).join("")+
-  `<path d="M195 8l7 17 18 1-14 12 5 18-16-10-16 10 5-18-14-12 18-1z" fill="var(--hot)"/><path d="M0 418q190-24 390 0v30H0z" fill="var(--paper)"/>`};
+  `<path d="M195 8l7 17 18 1-14 12 5 18-16-10-16 10 5-18-14-12 18-1z" fill="var(--hot)"/><path d="M-500 418H0q190-24 390 0h500v30H-500z" fill="var(--paper)"/>`};
 const player=(x,y,k,s=1)=>{const b=`<path d="M-20 52q-2-34 20-36q22 2 20 36z" fill="var(--hot)"/><path d="M-20 52q-2-34 20-36q-9 12-7 36z" fill="var(--g)" opacity=".3"/><path d="M-5 17l5 9 5-9z" fill="var(--paper)"/><circle cy="4" r="11" fill="var(--paper)"/><path d="M-12 3q0-13 12-13t12 12q-8-7-12-7t-12 8z" fill="var(--mid)"/>`;
   const q={violon:`<path d="M6 20q9-8 15-1q5-6 11 0q3 8-6 10q-3 8-12 5q-10-5-8-14z" fill="var(--ice)"/><path d="M8 34L36 8" stroke="var(--paper)" stroke-width="2"/><path d="M27 20l12-7" stroke="var(--ice)" stroke-width="3"/>`,
   cello:`<path d="M-10 36q-6-14 10-15q16 1 10 15q10 17-10 18q-20-1-10-18z" fill="var(--ice)"/><path d="M0 40V6" stroke="var(--g)" stroke-width="3"/><path d="M-22 40l42-8" stroke="var(--paper)" stroke-width="2"/>`,
@@ -120,7 +124,7 @@ const player=(x,y,k,s=1)=>{const b=`<path d="M-20 52q-2-34 20-36q22 2 20 36z" fi
   flute:`<path d="M-3 12L38 18" stroke="var(--ice)" stroke-width="4.5" stroke-linecap="round"/>`,
   timbale:`<path d="M-30 40h60q-2 26-30 27q-28-1-30-27z" fill="var(--ice)"/><ellipse cy="40" rx="30" ry="6" fill="var(--paper)"/><path d="M-16 26l-10 12M16 26l10 12" stroke="var(--paper)" stroke-width="3"/>`}[k];
   return `<g><g transform="translate(${x} ${y}) scale(${s})">${b}${q}</g></g>`};
-const orch=()=>`<path d="M0 0h390v70Q195 20 0 70z" fill="var(--mid)"/><path d="M30 0v56M90 0v42M150 0v34M240 0v34M300 0v42M360 0v56" stroke="var(--g)" stroke-width="4"/><path d="M0 210q195-52 390 0v70H0z" fill="var(--mid)"/>`+
+const orch=()=>`<path d="M-500 -400H890V70H390Q195 20 0 70H-500z" fill="var(--mid)"/><path d="M30 -400v456M90 -400v442M150 -400v434M240 -400v434M300 -400v442M360 -400v456" stroke="var(--g)" stroke-width="4"/><path d="M-500 210H0q195-52 390 0h500v70H-500z" fill="var(--mid)"/>`+
   `<g class="sec" data-s="0">${[70,195,320].map((x,i)=>player(x,i==1?66:84,"timbale",1)).join("")}</g><g class="sec" data-s="1">${[48,128,262,342].map((x,i)=>player(x,[146,128,128,146][i],i%2?"flute":"cor",1)).join("")}</g><g class="sec" data-s="2">${[30,98,166,234,302,362].map((x,i)=>player(x,[214,204,198,198,204,214][i],i>3?"cello":"violon",1.05)).join("")}</g>`;
 const city=()=>{let b="";for(let i=0;i<13;i++){const h=90+rnd(i+3,150),x=i*31-8;b+=`<rect x="${x}" y="${440-h}" width="32" height="${h}" fill="var(--mid)"/>`;for(let y=440-h+12;y<430;y+=18)for(const q of [6,18])if(rnd(i*50+y+q)>.5)b+=`<rect x="${x+q}" y="${y}" width="6" height="9" fill="var(--ice)"/>`}return b};
 const nyTicket=()=>snow(46,300)+city()+`<g transform="rotate(-7 195 190)"><path d="M52 98h286v58a17 17 0 0 0 0 34v90H52v-90a17 17 0 0 0 0-34z" fill="var(--g)" transform="translate(7 9)"/><path d="M52 98h286v58a17 17 0 0 0 0 34v90H52v-90a17 17 0 0 0 0-34z" fill="var(--hot)"/><path d="M262 104v170" stroke="var(--g)" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>
@@ -145,13 +149,13 @@ const dragPin=(s,on,start)=>{const p=s.querySelector("#pin");let c=start;const p
 const hint=t=>`<button class="quiet" id="hint" data-h="${t}">Un indice</button>`;
 
 const SC=[
-{n:"Accueil",art:()=>svg(hotel()),html:`<h1>Le mystère Belleclaire</h1><p>Pour ${CONFIG.prenom}. Regarde bien cette vieille annonce : l’hôtel existe encore, à la même adresse. Tu saurais le retrouver sur la carte ?</p><button id="ok">Ouvrir la carte</button>`,run(){$("#ok").onclick=()=>{audio();good();next()}}},
+{n:"Accueil",art:()=>svg(hotel(),"","0 0 390 440","xMidYMax meet"),html:`<h1>Le mystère Belleclaire</h1><p>Pour ${CONFIG.prenom}.<br>Regarde bien cette vieille annonce :<br>l’hôtel existe encore, à la même adresse.<br>Tu saurais le retrouver sur la carte ?</p><button id="ok">Ouvrir la carte</button>`,run(){$("#ok").onclick=()=>{audio();good();next()}}},
 
 {n:"Carte de Manhattan",art:()=>svg(`<rect x="-400" y="-700" width="1000" height="1400" fill="var(--mid)"/>${Array.from({length:44},(_,i)=>`<path d="M${rnd(i,560)-180} ${rnd(i+50,780)-300}q14-6 34 0" stroke="var(--g)" stroke-width="4" stroke-linecap="round" fill="none"/>`).join("")}
   <g fill="var(--paper)"><path d="${ISLAND}"/><path d="${RANDALL}" opacity=".75"/><path d="${ROOS}" opacity=".75"/></g><path d="M32.8 69.7L33.4 -135.4L75.7 -135.5L75.6 69.4z" fill="#2f9c86"/><path d="M32.8 69.7L33.4 -135.4L75.7 -135.5L75.6 69.4z" fill="url(#cut)" opacity=".5"/>
   <path d="M-24 250H140M-26 139.6H140M-28 69.7H142M-27 -135.5H142M-27 -210H50" stroke="var(--g)" stroke-width="1.6" opacity=".45"/><path d="${BWAY}" fill="none" stroke="var(--hot)" stroke-width="5" stroke-linejoin="round"/>
   <g font-size="19" fill="var(--paper)"><text x="192" y="256">14e Rue</text><text x="152" y="146">42e Rue</text><text x="196" y="76">59e Rue</text><text x="222" y="-129" >110e Rue</text><text x="-116" y="-204" >125e Rue</text><text x="-130" y="40" font-size="24" fill="var(--ice)">Hudson</text></g><text transform="translate(60 14) rotate(-90)" text-anchor="start" font-size="17" fill="var(--g)">Central Park</text><text transform="translate(98 420) rotate(-90)" font-size="17" fill="var(--g)">Broadway</text>${pin()}`,`class="drag" id="map" tabindex="0" data-k="1.25" data-step="10" aria-label="Carte de Manhattan"`,"-190 -300 585 780","xMidYMid slice"),
- html:`<h2>C’est dans quel coin ?</h2><p class="say" role="status">Fais glisser l’hôtel jusqu’au bon quartier.</p><div class="row"><button id="ok">C’est là</button>${hint("Il se trouve à l’ouest de Central Park, le long de Broadway.")}</div>`,
+ html:`<h2>C’est dans quel coin ?</h2><p class="say" role="status">Fais glisser l’hôtel jusqu’au bon quartier.</p><div class="row"><button id="ok">C’est là</button>${hint("À l’ouest de Central Park, le long de Broadway.")}</div>`,
  run(){const at=dragPin($("#map"),(x,y)=>[Math.max(-170,Math.min(375,x)),Math.max(-270,Math.min(470,y))],[285,330]);$("#ok").onclick=()=>{const [x,y]=at(),d=Math.hypot(x-0,y-0);if(d<42){good();next()}else say(d<90?"Tu brûles.":d<190?"Tu chauffes.":d<320?"C’est froid.":"Brr, c’est glacial.",1)}}},
 
 {n:"Coin de rue",art(){const Y=s=>(77-s)*80.5,bx=s=>s>=79?0:(79-s)*15.5,av=[["Riverside Drive",-330],["West End Avenue",-125],["Amsterdam Avenue",135],["Columbus Avenue",378],["Central Park West",622]];let g="";
@@ -164,7 +168,7 @@ const SC=[
  run(){let k;const at=dragPin($("#map"),(x,y)=>{const s=Math.round(Math.max(70,Math.min(85,77-y/80.5))),b=s>=79?0:(79-s)*15.5,a=[-330,-125,b,...(Math.abs(b-135)<30?[]:[135]),378,622],c=a.reduce((p,q)=>Math.abs(q-x)<Math.abs(p-x)?q:p);k=[s,c===b];return [c,(77-s)*80.5]},[378,402]);
   $("#ok").onclick=()=>{if(k[0]===77&&k[1]){good();next()}else say(k[1]?"Bonne avenue, mauvaise rue.":k[0]===77?"Bonne rue, mauvaise avenue.":"Pas ici. Relis l’adresse sur l’annonce.",1)}}},
 
-{n:"Indice : la baguette",art:()=>svg(tree()),html:`<h2>Hotel Belleclaire, trouvé !</h2><p>Douze rues plus bas sur Broadway, un orchestre t’attend. Mais le chef a perdu sa baguette… <b>${CONFIG.cacheBaguette}</b></p><button id="ok">J’ai la baguette</button>`,run(){$("#ok").onclick=next}},
+{n:"Indice : la baguette",art:()=>svg(tree(),"","0 0 390 440","xMidYMax meet"),html:`<h2>Hotel Belleclaire, trouvé !</h2><p>Douze rues plus bas sur Broadway,<br>un orchestre t’attend.<br>Mais le chef a perdu sa baguette…<br><b>${CONFIG.cacheBaguette}</b></p><button id="ok">J’ai la baguette</button>`,run(){$("#ok").onclick=next}},
 
 {n:"Numéro de la baguette",art:()=>svg(`<g transform="translate(0 -4)"><path d="M58 300L330 52" stroke="var(--paper)" stroke-width="8" stroke-linecap="round"/><path d="M30 326q-9-21 12-33q22-9 33 3q7 17-12 32q-20 13-33-2z" fill="var(--hot)"/><path d="M92 268q40 20 74 66" stroke="var(--ice)" stroke-width="3" fill="none"/><g transform="rotate(24 200 360)"><path d="M150 322h122v66H150l-20-33z" fill="var(--ice)"/><circle cx="150" cy="355" r="6" fill="var(--g)"/><text x="216" y="370" text-anchor="middle" fill="var(--g)" style="font:400 40px Bowlby,Impact">????</text></g></g>${[[300,150],[338,190],[70,120],[120,70],[250,250]].map(([x,y],i)=>`<g transform="translate(${x} ${y}) rotate(${i*14-24})" fill="${i%2?"var(--hot)":"var(--ice)"}"><ellipse rx="11" ry="8" transform="rotate(-20)"/><path d="M8-3V-42q16 5 15 21q-5-10-11-11v31z"/></g>`).join("")}`),
  html:`<h2>Quel numéro est accroché à la baguette ?</h2><div class="cx"><div class="cap l"></div>${[0,1,2,3].map(i=>`<div class="ring" tabindex="0" role="spinbutton" aria-label="Chiffre ${i+1}" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0">${[0,1,2,3,4,5,6,7,8,9].map(d=>`<b>${d}</b><i></i>`).join("")}</div>`).join("")}<div class="roll"></div><div class="cap r"></div></div><p class="say" role="status">Fais tourner les anneaux.</p><button id="ok">Ouvrir</button>`,
@@ -181,7 +185,7 @@ const SC=[
    el.onkeydown=e=>{const k={ArrowDown:1,ArrowUp:-1}[e.key];if(k){e.preventDefault();turn(r,Math.round(r.goal)+k)}else if(/^\d$/.test(e.key))turn(r,+e.key)}});
   let done=0;$("#ok").onclick=()=>{audio();if(done)return;if(rings.map(r=>mod(Math.round(r.goal),10)).join("")===CONFIG.codeBaguette){done=1;$(".say").textContent="";$(".cx").classList.add("open");noise(0,.09,.5,700);tone(95,.02,.3,.3,"sine");setTimeout(good,250);setTimeout(next,calm?300:1300)}else say("Ce n’est pas le bon numéro. Regarde l’étiquette.",1)}}},
 
-{n:"Diriger l’orchestre",art:()=>svg(orch(),"","0 0 390 280"),html:`<h2 id="ti">Dirige les percussions</h2><p class="say" role="status"></p><svg id="pad" class="drag" tabindex="0" viewBox="0 0 300 220" aria-label="Zone pour diriger"></svg>`,
+{n:"Diriger l’orchestre",art:()=>svg(orch(),"","0 0 390 280","xMidYMax meet"),html:`<h2 id="ti">Dirige les percussions</h2><p class="say" role="status"></p><svg id="pad" class="drag" tabindex="0" viewBox="0 0 300 220" aria-label="Zone pour diriger"></svg>`,
  run(){const P={t:[150,24],d:[150,196],l:[52,138],r:[248,138],u:[150,24]},LV=[["les percussions","du",[0,1,0]],["les vents","dru",[0,2,1]],["les cordes","dlru",[0,1,3]]],W={d:"en bas",u:"en haut",l:"à gauche",r:"à droite"},V={d:[0,1],u:[0,-1],l:[-1,0],r:[1,0]};
   let lv=0,bar=0,bt=0,an=null,last="",trail=[],done=0;const pad=$("#pad");
   const draw=()=>{const [,q,]=LV[lv],hide=bar===2;let s="",a=P.t;[...q].forEach((c,i)=>{let b=P[c];const of=q==="du"?(i?16:-16):0,A=[a[0]+of,a[1]],B=[b[0]+of,b[1]],on=i===bt;if(!hide)s+=`<path d="M${A}L${B}" stroke="${on?"var(--paper)":"var(--g)"}" stroke-width="${on?9:5}" stroke-linecap="round" fill="none"/>`;a=b;
@@ -192,7 +196,7 @@ const SC=[
   const play=()=>{const c=CH[LV[lv][2][bar]];if(lv===0)drum(0,bt);if(lv===1){wind(c);if(!bt)drum()}if(lv===2){bow(c);tone(N(c[bt]+12),0,1,.14);if(!bt)drum()}};
   const hit=()=>{play();const q=LV[lv][1];last=q[bt];bt++;if(bt===q.length){bt=0;bar++;if(bar===3){app.querySelector(`[data-s="${lv}"]`).classList.add("on");bar=0;lv++;if(lv===3){done=1;setTimeout(win,500);return}}}draw()};
   const miss=()=>{bad();bt=0;if(bar===2)bar=1;draw();say("Oups, tu as perdu les musiciens ! On reprend.",1);an=null;last=""};
-  const win=()=>{finale();$(".panel").innerHTML=`<h2>L’orchestre est prêt</h2><p>Il ne manque plus que nous dans la salle. Il fera encore froid là-bas : <b>${CONFIG.cacheBilletsNY}</b></p><button id="ok">J’ai trouvé</button>`;$("#ok").onclick=next};
+  const win=()=>{finale();$(".panel").innerHTML=`<h2>L’orchestre est prêt</h2><p>Il ne manque plus que nous dans la salle.<br>Il fera encore froid là-bas :<br><b>${CONFIG.cacheBilletsNY}</b></p><button id="ok">J’ai trouvé</button>`;$("#ok").onclick=next};
   const feel=(x,y)=>{if(!an||done)return;const e=LV[lv][1][bt],dx=x-an[0],dy=y-an[1];let dir=Math.abs(dx)>Math.abs(dy)*1.1?(dx>0?"r":"l"):Math.abs(dy)>Math.abs(dx)*1.1?(dy>0?"d":"u"):"";const L=Math.hypot(dx,dy),f=dx*V[e][0]+dy*V[e][1];
     if(f>44&&f>L*.55){hit();an=[x,y];return}if(last&&(dx*V[last][0]+dy*V[last][1])>4&&dir===last){an=[x,y];return}if(L>78&&dir&&dir!==e&&f<L*.4)miss()};
   pad.onpointerdown=e=>{audio();try{pad.setPointerCapture(e.pointerId)}catch{}an=pt(pad,e);trail=[an];last=""};
@@ -220,9 +224,9 @@ const SC=[
    $("#posed").innerHTML=`<path d="M105 25Q40 100 -48 72" stroke="var(--hot)" stroke-width="5" stroke-dasharray="1 11" stroke-linecap="round" fill="none"/>`+home(105,25,"Yaletown",-33)+home(-48,72,"Kitsilano",42);$("#pin").remove();$("#map").onpointerdown=$("#map").onpointermove=$("#map").onkeydown=null;finale();
    $(".panel").innerHTML=`<h1>Vancouver !</h1><p>D’abord Yaletown, puis Kits. Et si on y retournait ?</p><button id="ok">Continuer</button>`;$("#ok").onclick=next}}},
 
-{n:"Indice : le disque",act:2,art:()=>svg(vista()),html:`<h2>On y retourne !</h2><p>Ton morceau préféré de Santaolalla traverse l’Argentine du sud au nord. Nous aussi, on met le cap au nord. <b>${CONFIG.cacheFinale}</b></p><p class="say" role="status"></p><div class="row"><button id="ok">J’ai trouvé</button>${hint(CONFIG.indiceFinal)}</div>`,run(){$("#ok").onclick=next}},
+{n:"Indice : le disque",act:2,art:()=>svg(vista()),html:`<h2>On y retourne !</h2><p>Ton morceau préféré de Santaolalla<br>traverse l’Argentine du sud au nord.<br>Nous aussi, on met le cap au nord.<br><b>${CONFIG.cacheFinale}</b></p><p class="say" role="status"></p><div class="row"><button id="ok">J’ai trouvé</button>${hint(CONFIG.indiceFinal)}</div>`,run(){$("#ok").onclick=next}},
 
-{n:"Billets pour Vancouver",act:2,art:()=>svg(vista()),html:`<h1>Cinq ans plus tard, on y retourne</h1><div class="facts"><b>Jeudi 1er avril 2027, 19 h 30</b><span>Gustavo Santaolalla joue Ronroco</span><span>Chan Centre, UBC, Vancouver</span></div>`,run(){strum(CH[0]);strum(CH[2],.6);strum(CH[1],1.2)}}
+{n:"Billets pour Vancouver",act:2,art:()=>svg(vista()),html:`<h1>Cinq ans plus tard,<br>on y retourne</h1><div class="facts"><b>Jeudi 1er avril 2027, 19 h 30</b><span>Gustavo Santaolalla joue Ronroco</span><span>Chan Centre, UBC, Vancouver</span></div>`,run(){strum(CH[0]);strum(CH[2],.6);strum(CH[1],1.2)}}
 ];
 const show=()=>{const s=SC[S.i]||SC[0];document.body.dataset.act=s.act||1;
  app.innerHTML=(s.art?`<div class="art">${s.art()}</div>`:"")+(s.html?`<div class="panel" ${s.art?"":'style="flex:1 1 0;overflow:auto;align-content:start;gap:9px;padding-top:14px"'}>${s.html}</div>`:"")+
